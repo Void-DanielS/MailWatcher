@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MailWatcher</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" data-icon="logo"></span>
+      <span class="brand-name">MailWatcher</span>
+      <span class="case-chip" id="caseChip" hidden>
+        <span data-icon="database"></span><span id="caseChipName"></span>
+        <button id="btnClose" class="chip-x" title="Close case"><span data-icon="close"></span></button>
+      </span>
+    </div>
+    <div class="search-wrap">
+      <span class="search-ico" data-icon="search"></span>
+      <input id="globalSearch" type="search" placeholder="Search mail and documents…" autocomplete="off">
+      <button id="btnAdvanced" class="ghost" title="Filters"><span data-icon="filter"></span></button>
+    </div>
+    <div class="top-actions">
+      <button id="btnAdd" class="btn-accent"><span data-icon="plus"></span><span>Add</span></button>
+      <button id="btnFilter" class="ghost" title="Filter / triage PST files"><span data-icon="funnel"></span><span>Filter</span></button>
+      <button id="btnExport" class="ghost" title="Export case database (.db)"><span data-icon="download"></span></button>
+      <button id="btnReport" class="ghost" title="Report"><span data-icon="report"></span></button>
+      <button id="btnTheme" class="ghost" title="Toggle light / dark"><span data-icon="moon"></span></button>
+      <button id="btnCase" class="ghost" title="Case settings"><span data-icon="settings"></span></button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="mail"><span data-icon="mail"></span> Mail</button>
+    <button class="tab" data-view="dashboard"><span data-icon="chart"></span> Dashboard</button>
+    <button class="tab" data-view="findings"><span data-icon="flag"></span> Findings <span id="findingCount" class="count">0</span></button>
+  </nav>
+
+  <div id="filterDrawer" class="filter-drawer" hidden>
+    <div class="fld chk"><label title="Off = approximate (prefix) matching"><input id="fExact" type="checkbox"> Exact matches only</label></div>
+    <div class="fld"><label>Include — all of these words</label><input id="fTextAll" placeholder="every term must appear"></div>
+    <div class="fld"><label>Include — any of these words</label><input id="fTextAny" placeholder="at least one term"></div>
+    <div class="fld"><label>Exclude — none of these words</label><input id="fTextNone" placeholder="term(s) to exclude"></div>
+    <div class="fld"><label>Sender domain</label><input id="fDomain" placeholder="example.com"></div>
+    <div class="fld"><label>Domain rule</label><select id="fDomainMode"><option value="is">From this domain</option><option value="is_not">Not from this domain</option></select></div>
+    <div class="fld"><label>From</label><input id="fSender" placeholder="name or email"></div>
+    <div class="fld"><label>Recipient</label><input id="fRecipient" placeholder="name or email"></div>
+    <div class="fld"><label>Date from</label><input id="fDateFrom" type="date"></div>
+    <div class="fld"><label>Date to</label><input id="fDateTo" type="date"></div>
+    <div class="fld"><label>Attachment type</label><input id="fExt" placeholder=".pdf"></div>
+    <div class="fld"><label>Message class</label><input id="fClass" placeholder="IPM.Note"></div>
+    <div class="fld"><label>Min size (KB)</label><input id="fSizeMin" type="number" min="0"></div>
+    <div class="fld chk"><label><input id="fHasAtt" type="checkbox"> Has attachments</label></div>
+    <div class="fld chk"><label><input id="fUnread" type="checkbox"> Unread only</label></div>
+    <div class="fld chk"><label><input id="fFlagged" type="checkbox"> Flagged only</label></div>
+    <div class="fld btns"><button id="btnApplyFilters" class="btn-accent">Apply</button>
+      <button id="btnClearFilters" class="ghost">Clear</button></div>
+  </div>
+
+  <main id="view-mail" class="view mail-view">
+    <aside class="pane folders" id="folderPane">
+      <div class="pane-title">Mailboxes</div>
+      <div id="folderTree" class="folder-tree"><div class="empty">No data loaded. Use <b>Add</b> to load a PST, ZIP or case database.</div></div>
+    </aside>
+    <section class="pane list" id="listPane">
+      <div class="list-head">
+        <span id="listTitle">All messages</span>
+        <div class="list-sort">
+          <select id="sortField" aria-label="Sort by">
+            <option value="sort_time">Date</option>
+            <option value="sender">From</option>
+            <option value="subject">Subject</option>
+            <option value="size">Size</option>
+          </select>
+          <button id="sortDir" class="ghost" data-dir="desc" title="Sort direction"><span data-icon="arrow-down"></span></button>
+        </div>
+      </div>
+      <div id="messageList" class="message-list"></div>
+      <div class="list-foot"><button id="btnMore" class="ghost" hidden>Load more</button><span id="listCount"></span></div>
+    </section>
+    <section class="pane reader" id="readerPane">
+      <div class="reader-empty" id="readerEmpty"><span data-icon="mail-open"></span><p>Select a message to view it here.</p></div>
+      <div id="readerContent" class="reader-content" hidden></div>
+    </section>
+  </main>
+
+  <main id="view-dashboard" class="view dashboard-view" hidden></main>
+
+  <main id="view-findings" class="view findings-view" hidden>
+    <div class="findings-head">
+      <h2><span data-icon="flag"></span> Findings &amp; Evidence Log</h2>
+      <div class="fh-actions">
+        <button id="btnExportHtml" class="ghost"><span data-icon="report"></span> HTML report</button>
+        <button id="btnExportCsv" class="ghost">CSV</button>
+        <button id="btnExportJson" class="ghost">JSON</button>
+      </div>
+    </div>
+    <div id="findingsList" class="findings-list"></div>
+  </main>
+
+  <div id="welcome" class="welcome" hidden>
+    <div class="welcome-card">
+      <span class="welcome-mark" data-icon="logo"></span>
+      <h1>MailWatcher</h1>
+      <p class="welcome-sub">No case is loaded. Open an existing case database, or create a new case from PST/ZIP files. Data is never opened automatically — you choose what to load each session.</p>
+      <div class="welcome-actions">
+        <button class="btn-accent" id="wOpen"><span data-icon="database"></span> Open case (.db)</button>
+        <button id="wNew"><span data-icon="plus"></span> New case from PST / ZIP</button>
+        <button id="wFilter"><span data-icon="funnel"></span> Filter / triage PSTs</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="statusbar">
+    <span id="statusText">Ready</span>
+    <span id="ingestStatus"></span>
+    <span class="grow"></span>
+    <span class="engine">libpff engine</span>
+  </footer>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<div id="modalHost" class="modal-host" hidden><div class="modal" id="modalBox"></div></div>
+
+<script src="app.js"></script>
+<script src="triage.js"></script>
+</body>
+</html>

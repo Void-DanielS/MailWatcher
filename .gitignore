@@ -1,0 +1,42 @@
+# ---- Python / build ----
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+*.spec.bak
+
+# ---- Local tooling / secrets ----
+.claude/
+*.local.json
+.env
+.vscode/
+.idea/
+
+# ---- CASE DATA & EVIDENCE — never commit anything that could hold data ----
+# (Note: do NOT add "MailWatcher/" here — on case-insensitive filesystems it
+#  would also match the "mailwatcher/" source package. The user data dir lives
+#  under %USERPROFILE% and is never inside the repo.)
+test_data/
+/case/
+/attachments/
+/extracted/
+/triage_work/
+*.pst
+*.ost
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.zip
+*.eml
+*.msg
+*.bak
+*.bak-*
+*.log
+repair_progress.log
+repair_result.txt
+# scratch / temp working dirs used during development
+_*/
+tmp/
+temp/
